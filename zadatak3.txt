@@ -1,0 +1,7 @@
+Treći projekat
+
+Zadatak 5: Koristeći principe Reaktivnog programiranja i Github API, 
+implementirati aplikaciju za analizu repozitorijuma koji su implementirani korišćenjem zadatih programskih jezika 
+(u okviru query stringa koristiti language parametar). 
+Za prikupljene repozitorijume prikazati autore i broj commitova. 
+Prikazati dobijene rezultate. 
