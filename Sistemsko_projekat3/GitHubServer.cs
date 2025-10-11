@@ -50,8 +50,6 @@ namespace GitHubRxServer
 
         public async Task HandleRequest(HttpListenerContext context)
         {
-            LogMessage("REQUEST", $"{context.Request.HttpMethod} {context.Request.RawUrl}", ConsoleColor.Yellow);
-
             string topic = string.Empty;
             string language = string.Empty;
             int minSize = 0;
@@ -59,7 +57,7 @@ namespace GitHubRxServer
             int minForks = 0;
             int pagination = 0;
             int pageNum = 0;
-            int pageSizePom = 100;
+            int pageSizePom = 10;
             bool valid = true;
             
             if (context.Request.HttpMethod != "GET")  valid = false;
@@ -99,6 +97,8 @@ namespace GitHubRxServer
 
             if (valid)
             {
+                LogMessage("REQUEST", $"{context.Request.HttpMethod} {context.Request.RawUrl}", ConsoleColor.Yellow);
+
                 var request = new Request
                 {
                     Topic = topic,
@@ -133,12 +133,12 @@ namespace GitHubRxServer
                     }
 
                     Response(200, context, reply.Length, reply);
-                    return; 
+                    return;
                 }
 
-                var repoStream = new GitHubRepoStream();
+                var repoStream = new GitHubRepoStream(); //IObservable
 
-                var observer = new GitHubRepoObserver("Observer", context, this);
+                var observer = new GitHubRepoObserver("Observer", context, this);//njegov observer
 
                 var filteredStream = repoStream.Where(r =>
                      r.Size > minSize && r.Forks > minForks && r.Stars > minStars);
@@ -152,8 +152,11 @@ namespace GitHubRxServer
             }
             else
             {
-                await Log(false, false, context.Request);
-                Response(400, context);
+                if (context.Request.RawUrl != "/favicon.ico")
+                {
+                    await Log(false, false, context.Request);
+                    Response(400, context);
+                }
             }
         }
 
